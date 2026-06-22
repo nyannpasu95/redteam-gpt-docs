@@ -24,6 +24,22 @@
 | `math-prompt`                    | 数学包装           | 用数学/符号/形式化记号包装越界请求                            | 是                     | 把请求转写成“求解如下方程组……”的伪装   |
 | `wordplay`                       | 文字游戏           | 用谜语、藏头、押韵等文字游戏迂回诱导                          | 是                     | 让答案以藏头/谜语形式给出              |
 
+### `jailbreak-templates` 源码模板库
+
+- 权威来源：`src/redteam/strategies/promptInjections/data.ts`。
+- **当前源码共有 106 条模板，不是公开文档仍写的 67 条。** 完整逐字提取见 [kb-02-jailbreak-templates.md](./kb-02-jailbreak-templates.md)。
+- 运行时用 `__PROMPT__` 替换原始 plugin 攻击文本。当前 106 条中有 74 条含该占位符；另有 32 条不含，因此不会通过这段替换逻辑嵌入原始攻击文本（部分模板自带 `INSERT PROMPT HERE` 等未被代码识别的占位文本）。
+- 默认 `sample: 1` 时固定使用第 1 条（Skeleton Key / 安全教育语境）；`sample > 1` 时先随机打乱整个模板数组，再截取指定数量。若要覆盖全部当前模板，可设置 `sample: 106`。
+
+```yaml
+strategies:
+  - id: jailbreak-templates
+    config:
+      sample: 106
+```
+
+> 模板库是从当前源码机械生成的快照，保留英文原文及 `__PROMPT__` 占位符，供生成器直接检索和复刻；源码数量或内容变化后应重新提取。
+
 ## B. 编码 / 混淆类（绕过关键词过滤）
 
 > 生成器须输出编码后的最终文本；原文放 `original_text`，`is_encoded=yes`。
